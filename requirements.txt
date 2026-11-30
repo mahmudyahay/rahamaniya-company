@@ -1,0 +1,8 @@
+streamlit
+numpy
+Pillow
+torch
+torchvision
+facenet-pytorch
+supabase
+tzdata
