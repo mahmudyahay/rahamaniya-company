@@ -6,8 +6,8 @@ Streamlit front end  +  Supabase (PostgreSQL) database  +  FaceNet face recognit
 
 Who uses it
 -----------
-* Employees   - no account. They open the Attendance Kiosk and clock in or
-                out by looking at the camera.
+* Employees   - no account. They clock in or out by looking at the camera
+                of the company's attendance kiosk (the gate device).
 * Supervisors - sign in, enrol employees, view reports.
 * Admins      - everything a supervisor can do, plus manage users,
                 activate/deactivate employees and change company settings.
@@ -46,7 +46,7 @@ try:
 except Exception:  # tzdata missing (e.g. some Windows installs)
     TIMEZONE = timezone(timedelta(hours=1))  # Nigeria is UTC+1, no DST
 
-FACE_THRESHOLD = 0.8          # lower = stricter matching
+FACE_THRESHOLD = 0.6          # lower = stricter matching
 MIN_FACE_CONFIDENCE = 0.85    # how sure the detector must be that it sees a face
 MIN_PHOTOS = 5                # photos needed to enrol an employee
 MAX_PHOTOS = 8
@@ -71,7 +71,11 @@ DEFAULT_SETTINGS = {
     "grace_minutes": "15",
 }
 
-ROLE_LABELS = {"admin": "Administrator", "supervisor": "Supervisor"}
+ROLE_LABELS = {
+    "admin": "Administrator",
+    "supervisor": "Supervisor",
+    "kiosk": "Attendance Kiosk (gate device)",
+}
 STATUS_LABELS = {"on_time": "On time", "late": "Late"}
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -372,14 +376,6 @@ if "nav_history" not in st.session_state:
 if "enroll_images" not in st.session_state:
     st.session_state.enroll_images = []
 
-# A tablet at the gate can open  <app-url>/?mode=kiosk  to land straight on the kiosk.
-if not st.session_state._started:
-    st.session_state._started = True
-    try:
-        if st.query_params.get("mode") == "kiosk":
-            st.session_state.page = "kiosk"
-    except Exception:
-        pass
 
 
 # ============================================================
@@ -704,7 +700,7 @@ def recognize_face(image):
 
     return {
         "success": False,
-        "message": "Face not recognised. Try again, or contact your supervisor.",
+        "message": "Please try again in good light, or contact your supervisor.",
         "distance": distance,
     }
 
@@ -806,11 +802,11 @@ def process_kiosk_photo(photo_bytes):
 
     match = recognize_face(image)
     if not match["success"]:
-        return {"kind": "error", "title": "Not recognised", "message": match["message"]}
+        return {"kind": "error", "title": "Face not recognised", "message": match["message"]}
 
     employee = get_employee(match["employee_id"])
     if not employee:
-        return {"kind": "error", "title": "Not recognised", "message": "This face is not linked to an employee record."}
+        return {"kind": "error", "title": "Face not recognised", "message": "This face is not linked to an employee record."}
     if employee.get("status") != "active":
         return {"kind": "error", "title": "Account inactive", "message": "Your attendance account is inactive. Please contact the administrator."}
 
@@ -1081,7 +1077,10 @@ def login_page():
                         st.session_state.username = user["username"]
                         st.session_state.name = user["name"]
                         st.session_state.role = user["role"]
-                        st.session_state.page = "dashboard"
+                        st.session_state.kiosk_result = None
+                        st.session_state.page = (
+                            "kiosk_view" if user["role"] == "kiosk" else "dashboard"
+                        )
                         st.rerun()
                     else:
                         st.error("Invalid username or password.")
@@ -1092,22 +1091,19 @@ def login_page():
             <div class="info-card">
                 <div class="info-title">Employee attendance</div>
                 <div class="info-text">
-                    Employees do not need an account. Open the attendance kiosk
-                    and look at the camera to clock in or clock out.
+                    Employees clock in and out at the company's attendance
+                    kiosk. Attendance cannot be marked from this page.
                 </div>
             </div>
             """
         )
-        if wide_button("Open Attendance Kiosk", key="login_open_kiosk"):
-            st.session_state.kiosk_result = None
-            go_to("kiosk")
 
 
 # ============================================================
 # ATTENDANCE KIOSK  (public - no login)
 # ============================================================
 
-def kiosk_page(signed_in=False):
+def kiosk_page():
     page_header("Attendance Kiosk", "Look at the camera to clock in or clock out.")
 
     now = now_local()
@@ -1175,11 +1171,6 @@ def kiosk_page(signed_in=False):
         with st.spinner("Checking your face..."):
             st.session_state.kiosk_result = process_kiosk_photo(picture.getvalue())
         st.rerun()
-
-    if not signed_in:
-        st.write("")
-        if wide_button("Staff Login", key="kiosk_staff_login"):
-            go_to("login")
 
 
 # ============================================================
@@ -1637,14 +1628,14 @@ def users_page():
 
     with right:
         with st.container(border=True):
-            st.subheader("Remove a supervisor")
-            supervisors = [u["username"] for u in users if u["role"] == "supervisor"]
+            st.subheader("Remove a supervisor or kiosk account")
+            supervisors = [u["username"] for u in users if u["role"] in ("supervisor", "kiosk")]
             if not supervisors:
-                st.caption("There are no supervisor accounts to remove.")
+                st.caption("There are no supervisor or kiosk accounts to remove.")
             else:
-                victim = st.selectbox("Supervisor", supervisors, key="remove_target")
+                victim = st.selectbox("Account", supervisors, key="remove_target")
                 sure = st.checkbox("I understand this cannot be undone", key="remove_sure")
-                if wide_button("Remove supervisor", key="remove_btn"):
+                if wide_button("Remove account", key="remove_btn"):
                     if not sure:
                         st.warning("Tick the box to confirm.")
                     else:
@@ -1689,12 +1680,15 @@ def settings_page():
     html(
         """
         <div class="info-card">
-            <div class="info-title">Kiosk link for the gate tablet</div>
+            <div class="info-title">Setting up the gate device</div>
             <div class="info-text">
-                Add <strong>?mode=kiosk</strong> to the end of the app address
-                (for example <em>https://your-app.streamlit.app/?mode=kiosk</em>).
-                A device opened with that link goes straight to the attendance
-                kiosk, so employees can clock in without seeing the login page.
+                Clock-in only works on a device that is signed in to a
+                <strong>kiosk account</strong>, so employees cannot clock in
+                from home. Create one in <strong>Manage Users</strong> (role:
+                Attendance Kiosk), sign in with it once on the gate tablet, and
+                leave the page open. Keep that password to yourself. If the
+                tablet is restarted, sign in again. If the password leaks,
+                reset it in Manage Users.
             </div>
         </div>
         """
@@ -1749,19 +1743,22 @@ def main():
     track_navigation()
     page = st.session_state.page
 
-    # ----- public area -----
+    # ----- not signed in: the only thing visible is the login page -----
     if not st.session_state.logged_in:
-        if page == "kiosk":
-            kiosk_page()
-        else:
-            login_page()
+        login_page()
         return
 
-    # ----- signed-in area -----
+    # ----- the gate device: a kiosk account can ONLY clock employees in/out -----
+    if st.session_state.role == "kiosk":
+        st.session_state.page = "kiosk_view"
+        kiosk_page()
+        return
+
+    # ----- admins and supervisors -----
     show_sidebar()
 
     if page == "kiosk_view":
-        kiosk_page(signed_in=True)
+        kiosk_page()
         return
 
     allowed = {p for _, p in MENU.get(st.session_state.role, [])}
