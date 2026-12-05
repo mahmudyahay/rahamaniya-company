@@ -100,82 +100,197 @@ st.set_page_config(
 
 CSS = """
 <style>
-.stApp { background: #f4f8f4; color: #0f172a; }
-#MainMenu, footer, header { visibility: hidden; }
-.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1250px; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --g900:#052e16; --g800:#14532d; --g700:#15803d; --g600:#16a34a;
+    --g100:#dcfce7; --g50:#f0fdf4;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+}
+
+.stApp, .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp button, .stApp input, .stApp textarea {
+    font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.stApp {
+    background:
+        radial-gradient(900px 420px at 100% -8%, #dcfce7 0%, rgba(220,252,231,0) 65%),
+        #f3f7f4;
+    color: var(--ink);
+}
+
+/* Keep the top bar (it holds the button that opens the sidebar on phones)
+   and hide only the Deploy button and the three-dot menu. */
+header[data-testid="stHeader"] { background: transparent; }
+#MainMenu, footer,
+[data-testid="stMainMenu"], [data-testid="stAppDeployButton"], .stDeployButton {
+    visibility: hidden;
+}
+[data-testid="stDecoration"] { display: none; }
+
+.block-container { padding-top: 2.4rem; padding-bottom: 3rem; max-width: 1200px; }
 
 /* ---------- sidebar ---------- */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #052e16 0%, #14532d 100%);
+    background: linear-gradient(185deg, #052e16 0%, #14532d 100%);
 }
 section[data-testid="stSidebar"] * { color: #ffffff; }
-.sidebar-brand { text-align: center; padding: 10px 5px 24px 5px; }
-.sidebar-title { font-size: 18px; font-weight: 800; margin-top: 10px; line-height: 1.25; }
-.sidebar-subtitle { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+.sidebar-brand { text-align: center; padding: 8px 6px 20px 6px; }
+.sidebar-title { font-size: 17px; font-weight: 800; margin-top: 10px; line-height: 1.25; }
+.sidebar-subtitle { font-size: 11px; opacity: 0.7; margin-top: 4px; letter-spacing: .03em; }
 .user-card {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 14px; padding: 14px; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 18px;
 }
+.user-avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex: none;
+    background: #16a34a; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px;
+}
+.user-name { font-weight: 700; line-height: 1.2; }
+.user-role { font-size: 12px; opacity: 0.75; }
 
-/* ---------- page header ---------- */
-.page-title { font-size: 30px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
-.page-subtitle { color: #475569; font-size: 15px; margin-bottom: 22px; }
+/* ---------- headings ---------- */
+.eyebrow {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    font-weight: 700; color: var(--g700); margin-bottom: 4px;
+}
+.page-title { font-size: 28px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.page-subtitle { color: var(--muted); font-size: 15px; margin: 2px 0 22px 0; }
 
-/* ---------- hero / cards ---------- */
+/* ---------- hero ---------- */
 .hero {
-    background: linear-gradient(135deg, #15803d, #14532d);
-    color: #ffffff; padding: 30px; border-radius: 20px; margin-bottom: 22px;
-    box-shadow: 0 10px 30px rgba(21,128,61,0.20);
+    background:
+        radial-gradient(circle at 92% 18%, rgba(255,255,255,0.16), rgba(255,255,255,0) 42%),
+        linear-gradient(135deg, #15803d, #14532d);
+    color: #ffffff; padding: 28px 30px; border-radius: 22px; margin-bottom: 22px;
+    box-shadow: 0 14px 34px rgba(21,128,61,0.22);
+}
+.hero-chip {
+    display: inline-block; background: rgba(255,255,255,0.16); color: #ffffff;
+    border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
 }
 .hero-title { font-size: 28px; font-weight: 800; color: #ffffff; }
-.hero-text { opacity: 0.9; margin-top: 6px; font-size: 15px; color: #ffffff; }
+.hero-text { opacity: 0.9; margin-top: 4px; font-size: 15px; color: #ffffff; }
 
+/* ---------- stat cards ---------- */
 .metric-card {
-    background: #ffffff; border: 1px solid #dbe7db; border-radius: 16px;
-    padding: 18px 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); min-height: 105px;
+    background: #ffffff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 20px; box-shadow: 0 6px 20px rgba(15,23,42,0.05);
+    min-height: 108px; transition: transform .15s ease, box-shadow .15s ease;
 }
-.metric-label { color: #475569; font-size: 14px; font-weight: 600; }
-.metric-value { color: #0f172a; font-size: 30px; font-weight: 800; margin-top: 4px; }
+.metric-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(15,23,42,0.09); }
+.metric-label { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.metric-value { color: var(--ink); font-size: 32px; font-weight: 800; margin-top: 6px; line-height: 1.1; }
+.metric-note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.tone-green { border-top: 4px solid #16a34a; }
+.tone-amber { border-top: 4px solid #f59e0b; }
+.tone-blue  { border-top: 4px solid #3b82f6; }
+.tone-slate { border-top: 4px solid #94a3b8; }
 
 .info-card {
-    background: #ffffff; border: 1px solid #dbe7db; border-radius: 16px;
-    padding: 20px 22px; margin-bottom: 18px;
+    background: #ffffff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.04);
 }
-.info-title { color: #0f172a; font-size: 18px; font-weight: 750; }
-.info-text { color: #475569; line-height: 1.6; margin-top: 6px; }
+.info-title { color: var(--ink); font-size: 17px; font-weight: 750; }
+.info-text { color: #475569; line-height: 1.65; margin-top: 6px; }
 
-.login-logo { text-align: center; margin-top: 14px; }
-.login-title { text-align: center; font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 8px; }
-.login-subtitle { text-align: center; color: #475569; margin-bottom: 24px; }
-
+/* ---------- login ---------- */
+.brand-panel {
+    background:
+        radial-gradient(circle at 85% 12%, rgba(255,255,255,0.18), rgba(255,255,255,0) 45%),
+        linear-gradient(160deg, #15803d 0%, #052e16 100%);
+    color: #ffffff; border-radius: 24px; padding: 40px 36px; min-height: 440px;
+    box-shadow: 0 20px 44px rgba(5,46,22,0.25);
+}
+.brand-logo { margin-bottom: 20px; }
+.brand-name { font-size: 28px; font-weight: 800; line-height: 1.2; color: #ffffff; }
+.brand-tag { font-size: 15px; opacity: 0.85; margin-top: 8px; color: #ffffff; }
+.brand-points { list-style: none; padding: 0; margin: 28px 0 0 0; }
+.brand-points li { margin: 12px 0; font-size: 15px; color: #ffffff; opacity: 0.95; }
+.brand-points li::before {
+    content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: #86efac; margin-right: 12px;
+}
 .logo-fallback {
     display: inline-block; background: #16a34a; color: #ffffff; font-weight: 900;
     border-radius: 50%; text-align: center;
 }
 
-/* ---------- status banners ---------- */
-.status-success { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:18px; border-radius:12px; font-weight:600; line-height:1.7; }
-.status-warning { background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:18px; border-radius:12px; font-weight:600; line-height:1.7; }
-.status-error   { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:18px; border-radius:12px; font-weight:600; line-height:1.7; }
+/* ---------- pills, avatars, tables ---------- */
+.pill { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pill-ok    { background: #dcfce7; color: #166534; }
+.pill-late  { background: #fef3c7; color: #92400e; }
+.pill-muted { background: #f1f5f9; color: #475569; }
+.muted { color: var(--muted); }
+
+.avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex: none; background: #dcfce7; color: #166534;
+    font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
+}
+.emp { display: flex; align-items: center; gap: 10px; }
+.emp-name { font-weight: 650; line-height: 1.2; }
+.emp-id { font-size: 12px; color: var(--muted); }
+
+.table-wrap {
+    overflow-x: auto; background: #ffffff; border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+}
+table.pretty { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.pretty th {
+    text-align: left; background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+table.pretty td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; color: var(--ink); }
+table.pretty tbody tr:last-child td { border-bottom: none; }
+table.pretty tbody tr:hover { background: #f7fdf9; }
+
+/* ---------- kiosk ---------- */
+.clock-card {
+    background: linear-gradient(135deg, #14532d, #15803d); border-radius: 20px;
+    padding: 20px 22px; margin-bottom: 18px; text-align: center;
+    box-shadow: 0 12px 30px rgba(21,128,61,0.22);
+}
+.clock-time { font-size: 42px; font-weight: 800; color: #ffffff; line-height: 1.1; }
+.clock-date { color: #dcfce7; margin-top: 4px; }
+
+.result-card {
+    background: #ffffff; border: 1px solid var(--line); border-radius: 22px;
+    padding: 30px 20px; text-align: center; box-shadow: 0 14px 34px rgba(15,23,42,0.09);
+}
+.result-success { border-top: 6px solid #16a34a; }
+.result-warning { border-top: 6px solid #f59e0b; }
+.result-error   { border-top: 6px solid #dc2626; }
+.result-avatar {
+    width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px auto;
+    display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800;
+}
+.result-success .result-avatar { background: #dcfce7; color: #166534; }
+.result-warning .result-avatar { background: #fef3c7; color: #92400e; }
+.result-error   .result-avatar { background: #fee2e2; color: #b91c1c; }
+.result-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.result-name { font-size: 28px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+.result-meta { color: var(--muted); margin-top: 2px; }
+.result-message { font-size: 17px; margin-top: 10px; color: #334155; }
+.result-time { font-size: 38px; font-weight: 800; margin: 12px 0 8px 0; color: var(--ink); }
+
+/* ---------- status banners (enrolment etc.) ---------- */
+.status-success { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:18px; border-radius:14px; font-weight:600; line-height:1.7; }
+.status-warning { background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:18px; border-radius:14px; font-weight:600; line-height:1.7; }
+.status-error   { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:18px; border-radius:14px; font-weight:600; line-height:1.7; }
 .status-title { font-size: 20px; font-weight: 800; }
 
-.clock-card {
-    background:#ffffff; border:1px solid #dbe7db; border-radius:16px;
-    padding:16px 20px; margin-bottom:18px; text-align:center;
-}
-.clock-time { font-size: 30px; font-weight: 800; color:#14532d; }
-.clock-date { color:#475569; }
-
-/* ---------- buttons ---------- */
+/* ---------- buttons & inputs ---------- */
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {
     background-color: #ffffff !important; color: #14532d !important;
-    border: 1px solid #15803d !important; border-radius: 8px; font-weight: 700;
-    box-shadow: none !important;
+    border: 1px solid #15803d !important; border-radius: 10px; font-weight: 700;
+    box-shadow: none !important; transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
 }
 .stButton > button p, .stDownloadButton > button p, .stFormSubmitButton > button p { color: inherit !important; }
 .stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {
     background-color: #ecfdf5 !important; border-color: #15803d !important; color: #14532d !important;
+    transform: translateY(-1px); box-shadow: 0 6px 14px rgba(21,128,61,0.15) !important;
 }
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
     background-color: #15803d !important; color: #ffffff !important; border-color: #15803d !important;
@@ -184,19 +299,40 @@ section[data-testid="stSidebar"] * { color: #ffffff; }
     background-color: #166534 !important; color: #ffffff !important;
 }
 section[data-testid="stSidebar"] .stButton > button {
-    background-color: rgba(255,255,255,0.08) !important; color: #ffffff !important;
-    border: 1px solid rgba(255,255,255,0.25) !important;
+    background-color: rgba(255,255,255,0.07) !important; color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.18) !important; justify-content: flex-start; padding: .55rem .9rem;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background-color: rgba(255,255,255,0.16) !important; box-shadow: none !important;
 }
 section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
-    background-color: #16a34a !important; border-color: #16a34a !important;
+    background-color: #16a34a !important; border-color: #22c55e !important;
 }
 
-.stTextInput input, .stNumberInput input { border-radius: 10px; }
+.stTextInput input, .stNumberInput input, .stTextArea textarea { border-radius: 10px; }
+.stTextInput input:focus, .stNumberInput input:focus, .stTextArea textarea:focus {
+    border-color: #16a34a !important; box-shadow: 0 0 0 1px #16a34a !important;
+}
 div[data-baseweb="select"] { border-radius: 10px; }
+.stTabs [data-baseweb="tab-list"] { gap: 6px; }
+.stTabs [data-baseweb="tab"] { padding: 8px 18px; font-weight: 600; }
+.stTabs [aria-selected="true"] { color: #15803d; }
+
+/* ---------- phone menu (shown only on small screens) ---------- */
+.st-key-mobile_nav { display: none; }
 
 @media (max-width: 768px) {
-    .page-title, .hero-title { font-size: 24px; }
-    .block-container { padding-left: 1rem; padding-right: 1rem; }
+    .st-key-mobile_nav { display: block; }
+    .block-container { padding: 3.4rem 1rem 3rem 1rem; }
+    .page-title, .hero-title { font-size: 23px; }
+    .hero { padding: 22px; }
+    .metric-card { min-height: 92px; }
+    .metric-value { font-size: 27px; }
+    .brand-panel { padding: 26px 22px; min-height: 0; }
+    .brand-name { font-size: 23px; }
+    .clock-time { font-size: 34px; }
+    .result-name { font-size: 24px; }
+    .result-time { font-size: 32px; }
 }
 </style>
 """
@@ -860,18 +996,21 @@ def page_header(title, subtitle=""):
     back_button()
     html(
         f"""
+        <div class="eyebrow">{esc(SYSTEM_NAME)}</div>
         <div class="page-title">{esc(title)}</div>
         <div class="page-subtitle">{esc(subtitle)}</div>
         """
     )
 
 
-def metric_card(label, value):
+def metric_card(label, value, tone="green", note=""):
+    note_html = f'<div class="metric-note">{esc(note)}</div>' if note else ""
     html(
         f"""
-        <div class="metric-card">
+        <div class="metric-card tone-{tone}">
             <div class="metric-label">{esc(label)}</div>
             <div class="metric-value">{esc(value)}</div>
+            {note_html}
         </div>
         """
     )
@@ -970,6 +1109,179 @@ def report_html(title, subtitle, rows):
     """
 
 
+# ---------------- prettier pieces ----------------
+
+def initials(name):
+    parts = [p for p in re.split(r"\s+", str(name or "").strip()) if p]
+    if not parts:
+        return "?"
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+    return (parts[0][0] + parts[-1][0]).upper()
+
+
+def status_pill(status):
+    if status == "late":
+        return '<span class="pill pill-late">Late</span>'
+    if status == "on_time":
+        return '<span class="pill pill-ok">On time</span>'
+    return f'<span class="pill pill-muted">{esc(status)}</span>'
+
+
+def attendance_html_table(records, limit=60):
+    """A styled table (initials badge + status pill) for the dashboard."""
+    if not records:
+        return ""
+
+    heads = ["Employee", "Department", "Clock in", "Clock out", "Hours", "Status"]
+    head_html = "".join(f"<th>{h}</th>" for h in heads)
+
+    body = ""
+    for r in records[:limit]:
+        hours = hours_worked(r)
+        hours_text = f"{hours:.2f}" if hours is not None else "-"
+        if r.get("clock_out"):
+            out_html = esc(fmt_time(r.get("clock_out")))
+        else:
+            out_html = '<span class="muted">Still in</span>'
+        person = (
+            '<div class="emp">'
+            f'<span class="avatar">{esc(initials(r.get("name")))}</span>'
+            f'<div><div class="emp-name">{esc(r.get("name"))}</div>'
+            f'<div class="emp-id">{esc(r.get("employee_id"))}</div></div>'
+            "</div>"
+        )
+        body += (
+            "<tr>"
+            f"<td>{person}</td>"
+            f'<td>{esc(r.get("department") or "-")}</td>'
+            f'<td>{esc(fmt_time(r.get("clock_in")))}</td>'
+            f"<td>{out_html}</td>"
+            f"<td>{hours_text}</td>"
+            f'<td>{status_pill(r.get("status"))}</td>'
+            "</tr>"
+        )
+
+    return (
+        '<div class="table-wrap"><table class="pretty">'
+        f"<thead><tr>{head_html}</tr></thead><tbody>{body}</tbody>"
+        "</table></div>"
+    )
+
+
+def kiosk_result_card(result):
+    """The big card shown on the kiosk after a scan."""
+    kind = result["kind"]
+
+    if kind == "in":
+        tone = "warning" if result["status"] == "late" else "success"
+        title = "Clock In Successful"
+        detail = (
+            f'<div class="result-time">{esc(result["time"])}</div>'
+            f'{status_pill(result["status"])}'
+        )
+    elif kind == "out":
+        tone, title = "success", "Clock Out Successful"
+        hours = result.get("hours")
+        worked = f"{hours:.2f} hours worked" if hours is not None else ""
+        detail = (
+            f'<div class="result-time">{esc(result["time"])}</div>'
+            f'<div class="result-meta">Clocked in at {esc(result["clock_in"])}</div>'
+            f'<div class="result-meta"><strong>{esc(worked)}</strong></div>'
+        )
+    elif kind == "info":
+        tone, title = "warning", result["title"]
+        detail = f'<div class="result-message">{esc(result["message"])}</div>'
+    else:
+        tone, title = "error", result["title"]
+        detail = f'<div class="result-message">{esc(result["message"])}</div>'
+
+    if kind in ("in", "out", "info"):
+        avatar = esc(initials(result["name"]))
+        who = (
+            f'<div class="result-name">{esc(result["name"])}</div>'
+            f'<div class="result-meta">{esc(result["employee_id"])} &middot; {esc(result["department"])}</div>'
+        )
+    else:
+        avatar, who = "!", ""
+
+    return (
+        f'<div class="result-card result-{tone}">'
+        f'<div class="result-avatar">{avatar}</div>'
+        f'<div class="result-title">{esc(title)}</div>'
+        f"{who}{detail}</div>"
+    )
+
+
+def daily_counts(records, today, days=7):
+    """On-time / late counts for each of the last `days` days (for the chart)."""
+    import pandas as pd
+
+    day_list = [today - timedelta(days=days - 1 - i) for i in range(days)]
+    on_time = {d.isoformat(): 0 for d in day_list}
+    late = {d.isoformat(): 0 for d in day_list}
+    for r in records:
+        key = str(r.get("work_date"))[:10]
+        if key in on_time:
+            if r.get("status") == "late":
+                late[key] += 1
+            else:
+                on_time[key] += 1
+
+    return pd.DataFrame(
+        {
+            "On time": [on_time[d.isoformat()] for d in day_list],
+            "Late": [late[d.isoformat()] for d in day_list],
+        },
+        index=pd.to_datetime([d.isoformat() for d in day_list]),
+    )
+
+
+def safe_bar_chart(frame):
+    colours = ["#16a34a", "#f59e0b"]
+    for kwargs in ({"color": colours, "height": 260}, {"color": colours}, {}):
+        try:
+            return st.bar_chart(frame, **kwargs)
+        except TypeError:
+            continue
+
+
+def mobile_menu():
+    """
+    A menu at the top of each page that is only visible on phones, so staff
+    can always navigate even if the sidebar button is hard to find.
+    """
+    role = st.session_state.role
+    items = MENU.get(role, [])
+    mapping = {label: page for label, page in items}
+    mapping["Attendance Kiosk"] = "kiosk_view"
+    labels = list(mapping.keys()) + ["Logout"]
+
+    page = st.session_state.page
+    current = next((label for label, p in mapping.items() if p == page), labels[0])
+
+    def on_change():
+        choice = st.session_state.get(f"mobile_menu_{page}")
+        if choice == "Logout":
+            reset_session()
+        elif choice in mapping:
+            st.session_state.page = mapping[choice]
+
+    try:
+        holder = st.container(key="mobile_nav")
+    except TypeError:
+        holder = st.container()
+
+    with holder:
+        st.selectbox(
+            "Menu",
+            labels,
+            index=labels.index(current),
+            key=f"mobile_menu_{page}",
+            on_change=on_change,
+        )
+
+
 # ============================================================
 # SIDEBAR
 # ============================================================
@@ -994,13 +1306,18 @@ MENU = {
 }
 
 
-def logout():
+def reset_session():
     for key in ("logged_in", "username", "name", "role"):
         st.session_state[key] = DEFAULT_STATE[key]
     st.session_state.page = "login"
+    st.session_state.kiosk_result = None
     st.session_state.enroll_images = []
     st.session_state.enroll_for = None
     st.session_state.enroll_done = None
+
+
+def logout():
+    reset_session()
     st.rerun()
 
 
@@ -1020,8 +1337,11 @@ def show_sidebar():
         html(
             f"""
             <div class="user-card">
-                <strong>{esc(st.session_state.name or st.session_state.username)}</strong><br>
-                <small>{esc(ROLE_LABELS.get(role, role))}</small>
+                <div class="user-avatar">{esc(initials(st.session_state.name or st.session_state.username))}</div>
+                <div>
+                    <div class="user-name">{esc(st.session_state.name or st.session_state.username)}</div>
+                    <div class="user-role">{esc(ROLE_LABELS.get(role, role))}</div>
+                </div>
             </div>
             """
         )
@@ -1049,19 +1369,29 @@ def show_sidebar():
 # ============================================================
 
 def login_page():
-    _, center, _ = st.columns([1, 1.3, 1])
+    left, right = st.columns([1.15, 1], gap="large")
 
-    with center:
+    with left:
         html(
             f"""
-            <div class="login-logo">{logo_img_tag(90)}</div>
-            <div class="login-title">{esc(COMPANY_NAME)}</div>
-            <div class="login-subtitle">{esc(SYSTEM_NAME)}</div>
+            <div class="brand-panel">
+                <div class="brand-logo">{logo_img_tag(84)}</div>
+                <div class="brand-name">{esc(COMPANY_NAME)}</div>
+                <div class="brand-tag">{esc(SYSTEM_NAME)}</div>
+                <ul class="brand-points">
+                    <li>Clock in and out with face recognition</li>
+                    <li>Live attendance and late-arrival tracking</li>
+                    <li>Printable reports and Excel export</li>
+                </ul>
+            </div>
             """
         )
 
+    with right:
+        st.write("")
         with st.container(border=True):
             st.subheader("Staff sign in")
+            st.caption("Sign in to register employees and view attendance.")
             with st.form("login_form"):
                 username = st.text_input("Username", placeholder="Enter your username")
                 password = st.text_input("Password", type="password", placeholder="Enter your password")
@@ -1085,18 +1415,7 @@ def login_page():
                     else:
                         st.error("Invalid username or password.")
 
-        st.write("")
-        html(
-            """
-            <div class="info-card">
-                <div class="info-title">Employee attendance</div>
-                <div class="info-text">
-                    Employees clock in and out at the company's attendance
-                    kiosk. Attendance cannot be marked from this page.
-                </div>
-            </div>
-            """
-        )
+        st.caption("Employees clock in and out at the company's attendance kiosk.")
 
 
 # ============================================================
@@ -1119,42 +1438,7 @@ def kiosk_page():
     result = st.session_state.kiosk_result
 
     if result:
-        kind = result["kind"]
-        if kind == "in":
-            late = result["status"] == "late"
-            status_banner(
-                "warning" if late else "success",
-                "Clock In Successful",
-                [
-                    f"<strong>Name:</strong> {esc(result['name'])}",
-                    f"<strong>Employee ID:</strong> {esc(result['employee_id'])}",
-                    f"<strong>Department:</strong> {esc(result['department'])}",
-                    f"<strong>Time:</strong> {esc(result['time'])}",
-                    f"<strong>Status:</strong> {'Late' if late else 'On time'}",
-                ],
-            )
-        elif kind == "out":
-            hours = result.get("hours")
-            status_banner(
-                "success",
-                "Clock Out Successful",
-                [
-                    f"<strong>Name:</strong> {esc(result['name'])}",
-                    f"<strong>Employee ID:</strong> {esc(result['employee_id'])}",
-                    f"<strong>Clocked in:</strong> {esc(result['clock_in'])}",
-                    f"<strong>Clocked out:</strong> {esc(result['time'])}",
-                    f"<strong>Hours worked:</strong> {hours:.2f}" if hours is not None else "",
-                ],
-            )
-        elif kind == "info":
-            status_banner(
-                "warning",
-                result["title"],
-                [esc(result["name"]) + " (" + esc(result["employee_id"]) + ")", esc(result["message"])],
-            )
-        else:
-            status_banner("error", result["title"], [esc(result["message"])])
-
+        html(kiosk_result_card(result))
         st.write("")
         if wide_button("Next Employee", type="primary", key="kiosk_next"):
             st.session_state.kiosk_result = None
@@ -1179,10 +1463,13 @@ def kiosk_page():
 
 def dashboard_page():
     now = now_local()
-    page_header("Dashboard", now.strftime("Today is %A, %d %B %Y"))
+    today = now.date()
+    page_header("Dashboard", now.strftime("%A, %d %B %Y"))
 
     employees = list_employees(active_only=True)
-    today_records = attendance_between(now.date(), now.date())
+    week_records = attendance_between(today - timedelta(days=6), today)
+    today_key = today.isoformat()
+    today_records = [r for r in week_records if str(r.get("work_date"))[:10] == today_key]
     present_ids = {r["employee_id"] for r in today_records}
     late_count = sum(1 for r in today_records if r.get("status") == "late")
     absent = [e for e in employees if e["employee_id"] not in present_ids]
@@ -1198,6 +1485,7 @@ def dashboard_page():
     html(
         f"""
         <div class="hero">
+            <div class="hero-chip">{esc(now.strftime('%d %B %Y'))}</div>
             <div class="hero-title">Welcome, {esc(st.session_state.name or st.session_state.username)}</div>
             <div class="hero-text">Live attendance for {esc(COMPANY_NAME)}.</div>
         </div>
@@ -1206,38 +1494,45 @@ def dashboard_page():
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        metric_card("Active Employees", len(employees))
+        metric_card("Active Employees", len(employees), tone="blue")
     with c2:
-        metric_card("Present Today", len(present_ids))
+        metric_card("Present Today", len(present_ids), tone="green")
     with c3:
-        metric_card("Late Today", late_count)
+        metric_card("Late Today", late_count, tone="amber")
     with c4:
-        metric_card("Not Yet In", len(absent))
+        metric_card("Not Yet In", len(absent), tone="slate")
 
     st.write("")
-    left, right = st.columns(2)
-    with left:
+    main_col, side_col = st.columns([1.7, 1], gap="large")
+
+    with main_col:
+        st.subheader("Today's attendance")
+        if today_records:
+            html(attendance_html_table(today_records))
+            if len(today_records) > 60:
+                st.caption("Showing the first 60. Open Attendance Reports to see everyone.")
+        else:
+            st.info("Nobody has clocked in yet today.")
+
+        if absent:
+            st.write("")
+            with st.expander(f"Employees not yet clocked in ({len(absent)})"):
+                show_table(
+                    [
+                        {"Employee ID": e["employee_id"], "Name": e["name"], "Department": e["department"]}
+                        for e in absent
+                    ]
+                )
+
+    with side_col:
         if wide_button("Register Employee", type="primary", key="dash_enroll"):
             go_to("enroll")
-    with right:
         if wide_button("Attendance Reports", key="dash_reports"):
             go_to("reports")
-
-    st.write("")
-    st.subheader("Today's attendance")
-    if today_records:
-        show_table(attendance_rows(today_records))
-    else:
-        st.info("Nobody has clocked in yet today.")
-
-    if absent:
-        with st.expander(f"Employees not yet clocked in ({len(absent)})"):
-            show_table(
-                [
-                    {"Employee ID": e["employee_id"], "Name": e["name"], "Department": e["department"]}
-                    for e in absent
-                ]
-            )
+        st.write("")
+        st.subheader("Last 7 days")
+        safe_bar_chart(daily_counts(week_records, today))
+        st.caption("Green = on time, amber = late.")
 
 
 # ============================================================
@@ -1471,13 +1766,13 @@ def reports_page():
 
         c1, c2, c3, c4 = st.columns(4)
         with c1:
-            metric_card("Present", len(present_ids))
+            metric_card("Present", len(present_ids), tone="green")
         with c2:
-            metric_card("Late", sum(1 for r in records if r.get("status") == "late"))
+            metric_card("Late", sum(1 for r in records if r.get("status") == "late"), tone="amber")
         with c3:
-            metric_card("Still In", sum(1 for r in records if not r.get("clock_out")))
+            metric_card("Still In", sum(1 for r in records if not r.get("clock_out")), tone="blue")
         with c4:
-            metric_card("Not Yet In", sum(1 for e in employees if e["employee_id"] not in present_ids))
+            metric_card("Not Yet In", sum(1 for e in employees if e["employee_id"] not in present_ids), tone="slate")
 
         st.write("")
         if rows:
@@ -1518,11 +1813,11 @@ def reports_page():
 
         m1, m2, m3 = st.columns(3)
         with m1:
-            metric_card("Records", len(records))
+            metric_card("Records", len(records), tone="blue")
         with m2:
-            metric_card("On Time", sum(1 for r in records if r.get("status") == "on_time"))
+            metric_card("On Time", sum(1 for r in records if r.get("status") == "on_time"), tone="green")
         with m3:
-            metric_card("Late", sum(1 for r in records if r.get("status") == "late"))
+            metric_card("Late", sum(1 for r in records if r.get("status") == "late"), tone="amber")
 
         st.write("")
         if not rows:
@@ -1756,6 +2051,7 @@ def main():
 
     # ----- admins and supervisors -----
     show_sidebar()
+    mobile_menu()
 
     if page == "kiosk_view":
         kiosk_page()
