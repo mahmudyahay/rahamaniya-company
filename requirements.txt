@@ -1,5 +1,6 @@
 streamlit
 numpy
+pandas
 Pillow
 torch
 torchvision
